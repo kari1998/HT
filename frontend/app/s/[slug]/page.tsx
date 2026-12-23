@@ -12,7 +12,7 @@ type Item = {
 };
 
 type Data = {
-    studio: { name: string; slug: string };
+    studio: { name: string; slug: string; whatsapp_number: string | null };
     items: Item[];
 };
 
@@ -45,6 +45,19 @@ async function Portfolio({ params }: { params: Promise<{ slug: string }> }) {
         <div>
             <h1>{data.studio.name}</h1>
             <p>Selected work</p>
+            {data.studio.whatsapp_number?.startsWith("+") && (
+                <p>
+                    <a
+                        href={`https://wa.me/${data.studio.whatsapp_number.slice(1)}?text=${encodeURIComponent(
+                            `Hello ${data.studio.name}, I saw your work and would like to make an inquiry.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Chat with us on WhatsApp
+                    </a>
+                </p>
+            )}
             {data.items.length === 0 && <p>No work to show yet.</p>}
             <div
                 style={{

@@ -132,7 +132,7 @@ def public_portfolio(slug: str, db: Session = Depends(get_db)):
         .order_by(PortfolioItem.id.desc())
     ).all()
     return {
-        "studio": {"name": studio.name, "slug": studio.slug},
+        "studio": {"name": studio.name, "slug": studio.slug, "whatsapp_number": studio.whatsapp_number, },
         "items": [
             {
                 "id": p.id,
