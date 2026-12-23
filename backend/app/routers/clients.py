@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,9 +10,9 @@ from app.models.client import Client
 router = APIRouter(prefix="/api/studios/{studio_id}/clients")
 
 class ClientIn(BaseModel):
-    full_name: str
-    whatsapp_number: str
-    email: str | None = None
+    full_name: str = Field(max_length=120)
+    whatsapp_number: str = Field(max_length=30)
+    email: str | None = Field(default=None, max_length=255)
 
 def to_dict(c: Client) -> dict:
     return {
@@ -23,7 +23,18 @@ def to_dict(c: Client) -> dict:
     }
 
 def clean_number(raw: str) -> str:
-    return "".join(ch for ch in raw if ch.isdigit() or ch == "+")
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if not digits:
+        return ""
+    if raw.strip().startswith("+"):
+        return "+" + digits
+    if digits.startswith("00"):
+        return "+" + digits[2:]
+    if digits.startswith("0"):
+        return "+254" + digits[1:]
+    if len(digits) == 9 and digits[0] in "17":
+        return "+254" + digits
+    return "+" + digits
 
 @router.get("")
 def list_clients(

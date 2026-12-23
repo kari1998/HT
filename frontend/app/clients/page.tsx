@@ -1,8 +1,6 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { read } from "fs";
-import { Eagle_Lake } from "next/font/google";
 import { useCallback, useEffect, useState } from "react";
 
 type Studio = { id: number; name: string; role: string };
@@ -125,6 +123,18 @@ export default function ClientPage() {
                             <li key={c.id}>
                                 {c.full_name}: {c.whatsapp_number}
                                 {c.email ? `, ${c.email}` : ""}
+                                {" "}
+                                {c.whatsapp_number.startsWith("+") && (
+                                    <a
+                                        href={`https://wa.me/${c.whatsapp_number.slice(1)}?text=${encodeURIComponent(
+                                            `Hello ${c.full_name}, this is ${studio.name}.`
+                                        )}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Message on WhatsApp
+                                    </a>
+                                )}
                             </li>
                         ))}
                     </ul>
