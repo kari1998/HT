@@ -47,6 +47,12 @@ def serialize(db: Session, proj: Project) -> dict:
         "revision_limit": proj.revision_limit,
     }
 
+def for_role(data: dict, role: str) -> dict:
+    if role not in ("owner", "finance", "client_manager"):
+        data["price_cents"] = None
+        data["deposit_cents"] = None
+    return data
+
 @router.get("")
 def list_projects(
     ctx: StudioContext = Depends(studio_context),
@@ -55,7 +61,7 @@ def list_projects(
     rows = db.scalars(
         select(Project).where(Project.studio_id == ctx.studio_id).order_by(Project.id)
     ).all()
-    return [serialize(db, p) for p in rows]
+    return [for_role(serialize(db, p), ctx.role) for p in rows]
 
 @router.post("")
 def create_project(
@@ -92,7 +98,7 @@ def create_project(
     db.add(proj)
     db.commit()
     db.refresh(proj)
-    return serialize(db, proj)
+    return for_role(serialize(db, proj),ctx.role)
 
 @router.patch("/{project_id}/stage")
 def move_stage(
@@ -113,4 +119,4 @@ def move_stage(
     proj.stage = body.stage
     db.commit()
     db.refresh(proj)
-    return serialize(db, proj)
+    return for_role(serialize(db, proj),ctx.role)

@@ -231,8 +231,12 @@
                                     <strong>{p.title}</strong>
                                     <div>Client: {p.client_name ?? "unknown"}</div>
                                     <div>Package: {p.package_name ?? "unknown"}</div>
+                            {canViewPayments && (
+                                <>
                                     <div>Price: {kes(p.price_cents)}</div>
                                     <div>Deposit: {kes(p.deposit_cents)}</div>
+                                </>
+                            )}
                                     {(studio.role === "owner" || studio.role === "client_manager") && (
                                         <WhatsAppButton
                                             studioId={studio.id}
