@@ -2,22 +2,24 @@
  import { useAuth } from "@clerk/nextjs";
  import { useCallback, useEffect, useState } from "react";
  import PaymentsPanel from "./payments-panel";
+ import WhatsAppButton from "./whatsapp-button";
 
  type Studio = { id: number; name: string; role: string };
  type Me = { email: string; studios: Studio[] };
- type Client = { id: number; full_name: string };
+ type Client = { id: number; full_name: string; whatsapp_number: string };
  type Pkg = { id: number; name: string; price_cents: number };
  type Project = {
     id: number;
     title: string;
     stage: string;
+    client_id: number;
     client_name: string | null;
     package_name: string | null;
     price_cents: number | null;
     deposit_cents: number | null;
  };
 
- const API ="http://127.0.0.1:8000";
+ const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
  
  const STAGES = [
     { key: "inquiry", label: "Inquiry" },
@@ -231,6 +233,15 @@
                                     <div>Package: {p.package_name ?? "unknown"}</div>
                                     <div>Price: {kes(p.price_cents)}</div>
                                     <div>Deposit: {kes(p.deposit_cents)}</div>
+                                    {(studio.role === "owner" || studio.role === "client_manager") && (
+                                        <WhatsAppButton
+                                            studioId={studio.id}
+                                            studioName={studio.name}
+                                            project={p}
+                                            number={clients.find((c) => c.id === p.client_id)?.whatsapp_number}
+                                            refresh={selectedId}
+                                        />
+                                    )}
                                     {canEdit && (
                                         <div style={{ marginTop: 6 }}>
                                         <button
