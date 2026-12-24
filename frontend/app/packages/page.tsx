@@ -9,7 +9,7 @@ type Pkg = {
     id: number;
     name: string;
     description: string | null;
-    price_cents: number;
+    price_cents: number | null;
     revision_limit: number;
 };
 
@@ -117,11 +117,13 @@ export default function PackagesPage() {
                     <ul>
                         {packages.map((p) => (
                             <li key={p.id}>
-                                {p.name}: KES {(p.price_cents / 100).toLocaleString()} (
-                                    {p.revision_limit} revisions)
+                                {p.name}
+                                {p.price_cents !== null && `: KES ${(p.price_cents / 100).toLocaleString()}`}
+                                {" "}({p.revision_limit} revisions)
                             </li>
                         ))}
                     </ul>
+                    {studio.role === "owner" && (<>
 
                     <h2>Add  package</h2>
                     <input
@@ -138,6 +140,7 @@ export default function PackagesPage() {
                     <button onClick={createPackage} disabled={!name.trim() || !price.trim()}>
                         Add package
                     </button>
+                    </>)}
                 </>
             )}
         </main>

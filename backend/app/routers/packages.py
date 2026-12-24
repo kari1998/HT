@@ -24,6 +24,11 @@ def to_dict(p: Package) -> dict:
         "revision_limit": p.revision_limit,
     }
 
+def for_role(data: dict, role: str) -> dict:
+    if role not in ("owner", "finance", "client_manager"):
+        data["price_cents"] = None
+    return data
+
 @router.get("")
 def list_packages(
     ctx: StudioContext = Depends(studio_context),
@@ -32,7 +37,7 @@ def list_packages(
     rows = db.scalars(
         select(Package).where(Package.studio_id == ctx.studio_id).order_by(Package.id)
     ).all()
-    return [to_dict(p) for p in rows]
+    return [for_role(to_dict(p), ctx.role) for p in rows]
 
 @router.post("")
 def create_package(
