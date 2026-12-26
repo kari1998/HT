@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import require_auth
 from app.core.database import get_db
 from app.models.studio import Membership, Studio, User
+from app.routers.team import claim_invitations
 
 router = APIRouter(prefix="/api")
 
@@ -34,6 +35,7 @@ def get_or_create_user(claims: dict, db: Session) -> User:
 @router.get("/me")
 def me(claims: dict = Depends(require_auth), db: Session = Depends(get_db)):
     user = get_or_create_user(claims, db)
+    claim_invitations(user, db)
     rows = db.execute(
         select(Studio, Membership.role)
         .join(Membership, Membership.studio_id == Studio.id)

@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import clients, packages, payments, portfolio, project, studios, studio_settings
+from app.routers import clients, packages, payments, portfolio, project, studios, studio_settings, team
 
 load_dotenv()
 
@@ -24,6 +24,7 @@ app.include_router(payments.router)
 app.include_router(portfolio.router)
 app.include_router(portfolio.public_router)
 app.include_router(studio_settings.router)
+app.include_router(team.router)
 
 @app.get("/")
 def home():
