@@ -38,7 +38,13 @@ def client_project(db: Session, token: str) -> Project:
 
 
 def team_view(proj: Project) -> dict:
-    return {"token": proj.review_token, "status": proj.review_status, "note": proj.review_note}
+    return {
+        "token": proj.review_token,
+        "status": proj.review_status,
+        "note": proj.review_note,
+        "used": proj.revisions_used,
+        "limit": proj.revision_limit,
+    }
 
 
 @router.get("")
@@ -63,6 +69,21 @@ def create_link(
     return team_view(proj)
 
 
+@router.post("/reopen")
+def reopen(
+    project_id: int,
+    ctx: StudioContext = Depends(require_roles(*ROLES)),
+    db: Session = Depends(get_db),
+):
+    proj = team_project(db, ctx.studio_id, project_id)
+    if proj.review_status != "changes":
+        raise HTTPException(409, "There is no change request to answer")
+    proj.review_status = None
+    proj.review_note = None
+    db.commit()
+    return team_view(proj)
+
+
 @public_router.get("/{token}")
 def view(token: str, db: Session = Depends(get_db)):
     proj = client_project(db, token)
@@ -74,7 +95,7 @@ def view(token: str, db: Session = Depends(get_db)):
     return {
         "studio": db.get(Studio, proj.studio_id).name,
         "title": proj.title,
-        "can_reply": proj.stage == "review" and proj.review_status != "approved",
+        "can_reply": proj.stage == "review" and proj.review_status is None,
         "status": proj.review_status,
         "files": [{"id": f.id, "name": f.name, "url": f.url} for f in files],
     }
@@ -83,11 +104,13 @@ def view(token: str, db: Session = Depends(get_db)):
 @public_router.post("/{token}")
 def reply(token: str, body: ReplyIn, db: Session = Depends(get_db)):
     proj = client_project(db, token)
-    if proj.stage != "review" or proj.review_status == "approved":
+    if proj.stage != "review" or proj.review_status is not None:
         raise HTTPException(409, "This project is not open for review")
     note = body.note.strip()
     if body.decision == "changes" and not note:
         raise HTTPException(422, "Please describe the changes you need")
+    if body.decision == "changes":
+        proj.revisions_used += 1
     proj.review_status = body.decision
     proj.review_note = note or None
     db.commit()

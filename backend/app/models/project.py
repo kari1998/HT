@@ -16,6 +16,7 @@ class Project(Base):
     review_token: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
     review_status: Mapped[str | None] = mapped_column(String(20))
     review_note: Mapped[str | None] = mapped_column(String(1000))
+    revisions_used: Mapped[int] = mapped_column(default=0, server_default="0")
 
     stage: Mapped[str] = mapped_column(String(20), default="inquiry")
     price_cents: Mapped[int | None]
