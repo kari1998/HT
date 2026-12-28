@@ -13,6 +13,9 @@ class Project(Base):
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
     package_id: Mapped[int] = mapped_column(ForeignKey("packages.id"))
     title: Mapped[str] = mapped_column(String(160))
+    review_token: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    review_status: Mapped[str | None] = mapped_column(String(20))
+    review_note: Mapped[str | None] = mapped_column(String(1000))
 
     stage: Mapped[str] = mapped_column(String(20), default="inquiry")
     price_cents: Mapped[int | None]
