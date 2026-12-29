@@ -3,6 +3,9 @@
  import { useCallback, useEffect, useState } from "react";
  import PaymentsPanel from "./payments-panel";
  import WhatsAppButton from "./whatsapp-button";
+ import FilesPanel from "./file_panel";
+ import DetailsPanel from "./details_panel";
+ import QuoteForm from "./quote_form";
 
  type Studio = { id: number; name: string; role: string };
  type Me = { email: string; studios: Studio[] };
@@ -17,6 +20,8 @@
     package_name: string | null;
     price_cents: number | null;
     deposit_cents: number | null;
+    inquiry_details: string | null;
+    scope_of_work: string | null;
  };
 
  const API = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
@@ -62,6 +67,8 @@
     const [error, setError] = useState("");
     const [ready, setReady] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [filesId, setFilesId] = useState<number | null>(null);
+    const [detailsId, setDetailsId] = useState<number | null>(null);
 
     const load = useCallback(async () => {
         try {
@@ -229,12 +236,18 @@
                                     }}
                                 >
                                     <strong>{p.title}</strong>
+                                    <div><button onClick={() => setDetailsId(p.id)}>Details</button></div>
+                                    <div><button onClick={() => setFilesId(p.id)}>Files</button></div>
                                     <div>Client: {p.client_name ?? "unknown"}</div>
                                     <div>Package: {p.package_name ?? "unknown"}</div>
                             {canViewPayments && (
                                 <>
                                     <div>Price: {kes(p.price_cents)}</div>
                                     <div>Deposit: {kes(p.deposit_cents)}</div>
+                                    {(studio.role === "owner" || studio.role === "client_manager") &&
+                                        ["inquiry", "scope", "quote"].includes(p.stage) && (
+                                        <QuoteForm studioId={studio.id} projectId={p.id} onSaved={load} />
+                                    )}
                                 </>
                             )}
                                     {(studio.role === "owner" || studio.role === "client_manager") && (
@@ -274,6 +287,28 @@
                 );
                 })}
             </div>
+
+            {studio && projects.filter((p) => p.id === detailsId).map((p) => (
+                <DetailsPanel
+                    key={p.id}
+                    studioId={studio.id}
+                    project={p}
+                    canEdit={canEdit}
+                    onSaved={load}
+                    onClose={() => setDetailsId(null)}
+                />
+            ))}
+
+            {studio && projects.filter((p) => p.id === filesId).map((p) => (
+                <FilesPanel
+                    key={p.id}
+                    studioId={studio.id}
+                    projectId={p.id}
+                    projectTitle={p.title}
+                    role={studio.role}
+                    onClose={() => setFilesId(null)}
+                />
+            ))}
 
             {selected && studio && canViewPayments && (
                 <PaymentsPanel
@@ -316,6 +351,7 @@
                     >
                         Add project
                     </button>
+                    
                 </>
             )}
             </>

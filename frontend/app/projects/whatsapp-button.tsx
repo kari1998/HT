@@ -15,6 +15,7 @@ type Props = {
         client_name: string | null;
         price_cents: number | null;
         deposit_cents: number | null;
+        scope_of_work: string | null;
     };
     number: string | undefined;
     refresh: number | null;
@@ -59,6 +60,8 @@ export default function WhatsAppButton({
         };
     }, [project.id, project.stage, studioId, refresh, getToken]);
 
+    const scope = project.scope_of_work ? ` It covers: ${project.scope_of_work}.` : "";
+
     if (!number?.startsWith("+")) return null;
 
     let label = "";
@@ -67,7 +70,7 @@ export default function WhatsAppButton({
 
     if (stage === "quote" && price_cents !== null) {
         label = "Send quote";
-        text = `the quote for "${title}" is ${kes(price_cents)}. Please let us know if you would like to go ahead.`;
+        text = `the quote for "${title}" is ${kes(price_cents)}.${scope}. Please let us know if you would like to go ahead.`;
     }   else if (stage === "deposit" && deposit_cents !== null) {
         label = "Request deposit";
         text = `to start work on "${title}", please pay the 50% deposit of ${kes(deposit_cents)}.`;
