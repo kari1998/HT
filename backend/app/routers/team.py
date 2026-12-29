@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.tenant import StudioContext, require_roles
 from app.models.studio import Invitation, Membership, User
+from app.core.mailer import send_added_email
+from app.models.studio import Studio
 
 router = APIRouter(prefix="/api/studios/{studio_id}/team")
 
@@ -138,6 +140,7 @@ def invite(
         db.delete(old)
     db.commit()
     print(f"Member added: user {user.id}, studio {ctx.studio_id}, role {body.role}")
+    send_added_email(email, db.get(Studio, ctx.studio_id).name, body.role)
     return {"ok": True}
 
 @router.patch("/members/{member_id}")
