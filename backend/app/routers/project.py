@@ -31,6 +31,10 @@ class ProjectIn(BaseModel):
 class StageIn(BaseModel):
     stage: str
 
+class DetailsIn(BaseModel):
+    inquiry_details: str = ""
+    scope_of_work: str = ""
+
 def serialize(db: Session, proj: Project) -> dict:
     client = db.get(Client, proj.client_id)
     package = db.get(Package, proj.package_id)
@@ -45,6 +49,8 @@ def serialize(db: Session, proj: Project) -> dict:
         "price_cents": proj.price_cents,
         "deposit_cents": proj.deposit_cents,
         "revision_limit": proj.revision_limit,
+        "inquiry_details": proj.inquiry_details,
+        "scope_of_work": proj.scope_of_work,
     }
 
 def for_role(data: dict, role: str) -> dict:
@@ -120,3 +126,22 @@ def move_stage(
     db.commit()
     db.refresh(proj)
     return for_role(serialize(db, proj),ctx.role)
+
+@router.patch("/{project_id}/details")
+def save_details(
+    project_id: int,
+    body: DetailsIn,
+    ctx: StudioContext = Depends(
+        require_roles("owner", "producer", "client_manager")
+    ),
+    db: Session = Depends(get_db),
+):
+    proj = db.get(Project, project_id)
+    if not proj or proj.studio_id != ctx.studio_id:
+        raise HTTPException(status_code=404, detail="Project not found in this studio")
+
+    proj.inquiry_details = body.inquiry_details.strip() or None
+    proj.scope_of_work = body.scope_of_work.strip() or None
+    db.commit()
+    db.refresh(proj)
+    return for_role(serialize(db, proj), ctx.role)

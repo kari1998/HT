@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -17,6 +17,8 @@ class Project(Base):
     review_status: Mapped[str | None] = mapped_column(String(20))
     review_note: Mapped[str | None] = mapped_column(String(1000))
     revisions_used: Mapped[int] = mapped_column(default=0, server_default="0")
+    inquiry_details: Mapped[str | None] = mapped_column(Text)
+    scope_of_work: Mapped[str | None] = mapped_column(Text)
 
     stage: Mapped[str] = mapped_column(String(20), default="inquiry")
     price_cents: Mapped[int | None]
