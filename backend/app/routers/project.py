@@ -35,6 +35,9 @@ class DetailsIn(BaseModel):
     inquiry_details: str = ""
     scope_of_work: str = ""
 
+class QuoteIn(BaseModel):
+    price_cents: int
+
 def serialize(db: Session, proj: Project) -> dict:
     client = db.get(Client, proj.client_id)
     package = db.get(Package, proj.package_id)
@@ -145,3 +148,18 @@ def save_details(
     db.commit()
     db.refresh(proj)
     return for_role(serialize(db, proj), ctx.role)
+
+@router.patch("/{project_id}/quote")
+def save_quote(project_id: int, body: QuoteIn, ctx: StudioContext = Depends(require_roles("owner", "client_manager")),
+               db: Session = Depends(get_db)):
+    proj = db.get(Project, project_id)
+    if not proj or proj.studio_id != ctx.studio_id:
+        raise HTTPException(404, "Project not found in this studio")
+    if proj.stage not in ("inquiry", "scope", "quote"):
+        raise HTTPException(409, "The price is locked after the quote stage")
+    if not 0 < body.price_cents <= 2_000_000:
+        raise HTTPException(422, "Enter a valid price")
+    proj.price_cents = body.price_cents
+    proj.deposit_cents = body.price_cents // 2
+    db.commit()
+    return serialize(db, proj)
