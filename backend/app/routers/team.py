@@ -161,17 +161,6 @@ def remove_member(
     ctx: StudioContext = Depends(require_roles("owner")),
     db: Session = Depends(get_db),
 ):
-    check_role(body.role)
-    get_member(db, ctx.studio_id, member_id).role = body.role
-    db.commit()
-    return {"ok": True}
-
-@router.delete("/members/{member_id}")
-def remove_member(
-    member_id: int,
-    ctx: StudioContext = Depends(require_roles("owner")),
-    db: Session = Depends(get_db),
-):
     db.delete(get_member(db, ctx.studio_id, member_id))
     db.commit()
     return {"ok": True}
