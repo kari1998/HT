@@ -93,56 +93,102 @@ export default function PackagesPage() {
             );
         }  
     }
-
-    if (!isLoaded) return <p>Loading...</p>;
+           if (!isLoaded) return <p className="text-slate-600">Loading...</p>; // UPDATED: className added
     if (!isSignedIn) return <p>You are not signed in.</p>;
-    if (!ready) return <p>Checking...</p>;
+    if (!ready) return <p className="text-slate-600">Checking...</p>; // UPDATED: className added
 
     return (
-        <main style={{ padding: 40}}>
-            <p>
-                <a href="/">Back to home</a>
-            </p>
+        // UPDATED: <main style={{ padding: 40 }}> is now this div, the sidebar handles the page edges
+        <div className="mx-auto max-w-4xl">
+            {/* UPDATED: the "Back to home" link is removed, the sidebar does that job */}
             <h1>Packages</h1>
+            {/* UPDATED: the studio name moved up here, in grey */}
+            {studio && <p className="text-slate-600">{studio.name}</p>}
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
+            {/* UPDATED: the error is now a pink box instead of plain red text */}
+            {error && (
+                <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {error}
+                </p>
+            )}
 
             {!studio ? (
                 <p>You need a studio first. Create one on the home page.</p>
             ) : (
                 <>
-                    <p>Studio: {studio.name}</p>
-
-                    {packages.length === 0 && <p>No packages yet.</p>}
+                    {/* UPDATED: the old "Studio: name" line is gone, it moved to the top */}
+                    {packages.length === 0 && (
+                        // UPDATED: className added
+                        <p className="text-slate-600">No packages yet.</p>
+                    )}
                     <ul>
                         {packages.map((p) => (
-                            <li key={p.id}>
-                                {p.name}
-                                {p.price_cents !== null && `: KES ${(p.price_cents / 100).toLocaleString()}`}
-                                {" "}({p.revision_limit} revisions)
+                            // UPDATED: each package is now a card with the name left and the price right
+                            <li
+                                key={p.id}
+                                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                {/* UPDATED: name, and the description if there is one */}
+                                <div>
+                                    <p className="mb-0 font-semibold">{p.name}</p>
+                                    {p.description && (
+                                        <p className="mb-0 text-sm text-slate-600">{p.description}</p>
+                                    )}
+                                </div>
+                                {/* UPDATED: price and revisions, with a small blue pill */}
+                                <div className="flex items-center gap-3 text-sm">
+                                    {p.price_cents !== null && (
+                                        <span className="font-semibold">
+                                            KES {(p.price_cents / 100).toLocaleString()}
+                                        </span>
+                                    )}
+                                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">
+                                        {p.revision_limit}{" "}
+                                        {p.revision_limit === 1 ? "revision" : "revisions"}
+                                    </span>
+                                </div>
                             </li>
                         ))}
                     </ul>
-                    {studio.role === "owner" && (<>
 
-                    <h2>Add  package</h2>
-                    <input
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Package name"
-                    />{" "}
-                    <input
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
-                        placeholder="Price in KES"
-                        inputMode="decimal"
-                    />{" "}
-                    <button onClick={createPackage} disabled={!name.trim() || !price.trim()}>
-                        Add package
-                    </button>
-                    </>)}
+                    {studio.role === "owner" && (
+                        // UPDATED: the form now sits inside a white card
+                        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                            {/* UPDATED: heading fixed, it said "Add  package" with two spaces */}
+                            <h2 className="mt-0">Add a package</h2>
+                            {/* UPDATED: the two boxes now have labels and sit in a grid */}
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className="grid gap-1 text-sm font-medium">
+                                    Package name
+                                    <input
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        placeholder="e.g. Basic Mix"
+                                    />
+                                </label>
+                                <label className="grid gap-1 text-sm font-medium">
+                                    Price in KES
+                                    <input
+                                        value={price}
+                                        onChange={(e) => setPrice(e.target.value)}
+                                        placeholder="e.g. 5000"
+                                        inputMode="decimal"
+                                    />
+                                </label>
+                            </div>
+                            {/* UPDATED: the button sits in its own row */}
+                            <div className="mt-3">
+                                <button
+                                    onClick={createPackage}
+                                    disabled={!name.trim() || !price.trim()}
+                                >
+                                    Add package
+                                </button>
+                            </div>
+                        </section>
+                    )}
                 </>
             )}
-        </main>
+        </div>
     );
 }
