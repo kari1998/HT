@@ -46,17 +46,3 @@ def me(claims: dict = Depends(require_auth), db: Session = Depends(get_db)):
         "studios": [{"id": s.id, "name": s.name, "role": r} for s, r in rows],
     }
 
-@router.post("/studios")
-def create_studio(
-    body: StudioIn,
-    claims: dict = Depends(require_auth),
-    db: Session = Depends(get_db),
-):
-    user = get_or_create_user(claims, db)
-    base = re.sub(r"[^a-z0-9]+", "-", body.name.lower()).strip("-") or "studio"
-    studio = Studio(name=body.name, slug=f"{base}-{secrets.token_hex(3)}")
-    db.add(studio)
-    db.flush()
-    db.add(Membership(studio_id=studio.id, user_id=user.id, role="owner"))
-    db.commit()
-    return {"id": studio.id, "name": studio.name, "role": "owner"}

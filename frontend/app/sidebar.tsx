@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/team", label: "Team", roles: ["owner"] },
   { href: "/settings", label: "Settings", roles: ["owner"] },
+  { href: "/profile", label: "My profile" },
 ];
 
 export default function Sidebar() {

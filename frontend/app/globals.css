@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-body);
+  --font-sana: var(--font-body);
   --font-display: var(--font-heading);
 }
 
@@ -9,31 +9,25 @@
   body { background: #f8fafc; color: #0f172a; font-family: var(--font-body), sans-serif; font-size: 16px; }
   @media (min-width: 768px) { body { font-size: 14px; } }
 
-  h1, h2, h3 { font-family: var(--font-heading), sans-serif; font-weight: 700; }
-  h1 { font-size: 1.5rem; line-height: 2rem; margin-bottom: 8px; }
-  h2 { font-size: 1.125rem; line-height: 1.75rem; margin: 20px 0 8px; }
-  h3 { font-size: 1rem; line-height: 1.5rem; margin-bottom: 8px; }
+  h1, h2, h3 { font-family: var(--font-heading),  sans-serif; font-weight: 700; }
+  h1 { font-size: 26px; margin-bottom: 12px; }
+  h2 { font-size: 20px; margin: 20px 0 8px; }
   p { margin-bottom: 8px; }
   a { color: #2563eb; text-decoration: underline; }
   a:hover { color: #1d4ed8; }
-
-  button:not([class*="cl-"]), input[type="submit"] {
-    width: fit-content; min-height: 2rem; padding: 4px 12px; font-size: 0.875rem; font-weight: 600;
-    border: 1px solid #2563eb; border-radius: 6px; background: #2563eb; color: #ffffff; cursor: pointer;
+  button {
+    min-height: 44px; padding: 8px 14px; border: 1px solid #2563eb; border-radius: 10px;
+    background: #ffffff; color: #2563eb; font-weight: 600; cursor: pointer;
   }
-  button:not([class*="cl-"]):hover:not(:disabled), input[type="submit"]:hover:not(:disabled) { background: #1d4ed8; }
-  button:disabled, input[type="submit"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:hover:not(:disabled) { background: #eff6ff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"]), select, textarea {
-    max-width: 100%; margin: 4px 0; padding: 6px 10px; font-size: 16px;
-    border: 1px solid #64748b; border-radius: 8px; background: #ffffff; color: #0f172a;
-  }
-  @media (min-width: 640px) {
-    input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"]), select, textarea { font-size: 0.875rem; }
-  }
-
-  ul { margin: 8px 0; }
-  li { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
-
-  :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  input, select, textare { min-height: 44px; max-width: 100%; margin: 4px 0; padding: 8px 12px; font-size: 16px; 
+  border: 1px solid #64748b; border-radius: 10px; background: #ffffff; color: #0f172a; }
 }
+
+ul { margin: 8px 0; }
+li { background: #ffffff; color: #0f172a; }
+ul { margin: 8px 0; }
+li { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
